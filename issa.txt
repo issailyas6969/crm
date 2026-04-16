@@ -1,0 +1,9 @@
+backend
+
+docker-compose down
+docker-compose up -d --build
+
+frontend
+
+npm install
+npm run dev

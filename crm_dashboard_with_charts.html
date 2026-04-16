@@ -1,0 +1,448 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); background: var(--color-background-tertiary); }
+  .sidebar { width: 220px; background: var(--color-background-primary); border-right: 0.5px solid var(--color-border-tertiary); display: flex; flex-direction: column; padding: 0; flex-shrink: 0; height: 100vh; position: fixed; top: 0; left: 0; }
+  .main { margin-left: 220px; padding: 28px 32px; min-height: 100vh; }
+  .nav-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 8px; border: none; cursor: pointer; background: transparent; color: var(--color-text-secondary); font-size: 13px; text-align: left; margin-bottom: 2px; transition: background 0.15s; }
+  .nav-btn.active { background: #E6F1FB; color: #185FA5; font-weight: 500; }
+  .nav-btn:hover:not(.active) { background: var(--color-background-secondary); }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 12px; padding: 20px 24px; }
+  .metric { background: var(--color-background-secondary); border-radius: 8px; padding: 16px; }
+  .metric-label { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .metric-value { font-size: 26px; font-weight: 500; font-family: var(--font-mono); }
+  .metric-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 3px; }
+  .section-title { font-size: 15px; font-weight: 500; margin-bottom: 16px; color: var(--color-text-primary); }
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase; }
+  .avatar { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 500; flex-shrink: 0; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .progress-bar-bg { background: var(--color-background-secondary); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: 10px 14px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); font-weight: 500; background: var(--color-background-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+  td { padding: 11px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); }
+  tr:last-child td { border-bottom: none; }
+</style>
+
+<div style="display: flex; height: 600px; overflow: hidden; position: relative;">
+  <div class="sidebar">
+    <div style="padding: 18px 20px 16px; border-bottom: 0.5px solid var(--color-border-tertiary);">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div style="width: 30px; height: 30px; border-radius: 7px; background: #185FA5; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 600;">M</div>
+        <div>
+          <div style="font-weight: 600; font-size: 13px; color: var(--color-text-primary);">MarketCRM</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary);">Agency Suite</div>
+        </div>
+      </div>
+    </div>
+    <nav style="padding: 12px 10px; flex: 1;">
+      <button class="nav-btn active" onclick="showPage('dashboard', this)"><span style="font-size: 14px;">▦</span> Dashboard</button>
+      <button class="nav-btn" onclick="showPage('leads', this)"><span style="font-size: 14px;">◈</span> Leads</button>
+      <button class="nav-btn" onclick="showPage('clients', this)"><span style="font-size: 14px;">◉</span> Clients</button>
+      <button class="nav-btn" onclick="showPage('campaigns', this)"><span style="font-size: 14px;">◎</span> Campaigns</button>
+      <button class="nav-btn" onclick="showPage('customers', this)"><span style="font-size: 14px;">◑</span> Customers</button>
+      <button class="nav-btn" onclick="showPage('tasks', this)"><span style="font-size: 14px;">◻</span> Tasks</button>
+    </nav>
+    <div style="padding: 14px 18px; border-top: 0.5px solid var(--color-border-tertiary);">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <div class="avatar" style="width: 28px; height: 28px; background: #185FA5; color: #fff; font-size: 11px;">AU</div>
+        <div>
+          <div style="font-size: 12px; font-weight: 500; color: var(--color-text-primary);">Admin User</div>
+          <div style="font-size: 11px; color: var(--color-text-secondary);">admin@agency.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main" style="overflow-y: auto; flex: 1;">
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page active">
+      <div style="margin-bottom: 20px;">
+        <h1 style="font-size: 22px; font-weight: 500; color: var(--color-text-primary);">Dashboard</h1>
+        <p style="font-size: 13px; color: var(--color-text-secondary); margin-top: 4px;">Wednesday, April 15, 2026</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 24px;">
+        <div class="metric"><div class="metric-label">Total Leads</div><div class="metric-value" style="color: #185FA5;">148</div><div class="metric-sub">32 won this month</div></div>
+        <div class="metric"><div class="metric-label">Clients</div><div class="metric-value" style="color: #3B6D11;">12</div><div class="metric-sub">3 new this quarter</div></div>
+        <div class="metric"><div class="metric-label">Campaigns</div><div class="metric-value" style="color: #854F0B;">9</div><div class="metric-sub">6 currently active</div></div>
+        <div class="metric"><div class="metric-label">Revenue</div><div class="metric-value" style="color: #533AB7;">₹8.4L</div><div class="metric-sub">+18% vs last month</div></div>
+        <div class="metric"><div class="metric-label">Open Tasks</div><div class="metric-value" style="color: #993556;">23</div><div class="metric-sub">8 due today</div></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; margin-bottom: 18px;">
+        <div class="card">
+          <div class="section-title">Deals won vs lost (monthly)</div>
+          <div style="display: flex; gap: 16px; margin-bottom: 10px; font-size: 12px; color: var(--color-text-secondary);">
+            <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #185FA5; display:inline-block;"></span>Won</span>
+            <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #E24B4A; display:inline-block;"></span>Lost</span>
+          </div>
+          <div style="position: relative; height: 180px;">
+            <canvas id="dealsChart" role="img" aria-label="Monthly won vs lost deals chart">Won and lost deal trends over 6 months.</canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Lead pipeline</div>
+          <div id="pipeline-bars"></div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+        <div class="card">
+          <div class="section-title">Revenue by platform</div>
+          <div style="display: flex; gap: 16px; margin-bottom: 10px; font-size: 12px; color: var(--color-text-secondary);">
+            <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #185FA5; display:inline-block;"></span>Facebook</span>
+            <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #3B6D11; display:inline-block;"></span>Google</span>
+            <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #993556; display:inline-block;"></span>TikTok</span>
+            <span style="display: flex; align-items: center; gap: 4px;"><span style="width: 10px; height: 10px; border-radius: 2px; background: #854F0B; display:inline-block;"></span>Email</span>
+          </div>
+          <div style="position: relative; height: 160px;">
+            <canvas id="platformChart" role="img" aria-label="Revenue by marketing platform">Revenue breakdown across Facebook, Google Ads, TikTok, and Email.</canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Recent leads</div>
+          <div id="recent-leads"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADS PAGE -->
+    <div id="page-leads" class="page">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="font-size: 22px; font-weight: 500; color: var(--color-text-primary);">Leads</h1>
+        <button style="background: #185FA5; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500;">+ Add Lead</button>
+      </div>
+      <div style="display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+        <input placeholder="Search leads..." style="padding: 7px 12px; border-radius: 8px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); color: var(--color-text-primary); font-size: 13px; outline: none; width: 220px;" />
+        <div style="display: flex; gap: 5px;">
+          <button onclick="filterLeads('All', this)" style="padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: 500; background: #185FA5; color: #fff; border: 0.5px solid transparent;" class="filter-btn">All</button>
+          <button onclick="filterLeads('New', this)" style="padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: 500; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-secondary);" class="filter-btn">New</button>
+          <button onclick="filterLeads('Contacted', this)" style="padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: 500; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-secondary);" class="filter-btn">Contacted</button>
+          <button onclick="filterLeads('Won', this)" style="padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: 500; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-secondary);" class="filter-btn">Won</button>
+          <button onclick="filterLeads('Lost', this)" style="padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: 500; background: var(--color-background-secondary); color: var(--color-text-secondary); border: 0.5px solid var(--color-border-secondary);" class="filter-btn">Lost</button>
+        </div>
+      </div>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table><thead><tr>
+          <th>Name</th><th>Email</th><th>Phone</th><th>Campaign</th><th>Status</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="leads-table-body"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CLIENTS PAGE -->
+    <div id="page-clients" class="page">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="font-size: 22px; font-weight: 500; color: var(--color-text-primary);">Clients</h1>
+        <button style="background: #185FA5; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500;">+ Add Client</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;" id="clients-grid"></div>
+    </div>
+
+    <!-- CAMPAIGNS PAGE -->
+    <div id="page-campaigns" class="page">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="font-size: 22px; font-weight: 500; color: var(--color-text-primary);">Campaigns</h1>
+        <button style="background: #185FA5; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500;">+ New Campaign</button>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px;">
+        <div class="card">
+          <div class="section-title">Budget by platform</div>
+          <div style="position: relative; height: 180px;">
+            <canvas id="budgetChart" role="img" aria-label="Campaign budget by platform">Budget allocation across marketing platforms.</canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Leads per campaign</div>
+          <div style="position: relative; height: 180px;">
+            <canvas id="leadsPerCampaignChart" role="img" aria-label="Number of leads per campaign">Lead count for each active campaign.</canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table><thead><tr><th>Campaign</th><th>Platform</th><th>Client</th><th>Budget</th><th>Leads</th><th>Status</th></tr></thead>
+        <tbody id="campaigns-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS PAGE -->
+    <div id="page-customers" class="page">
+      <h1 style="font-size: 22px; font-weight: 500; margin-bottom: 20px; color: var(--color-text-primary);">Customers</h1>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px;">
+        <div class="card">
+          <div class="section-title">Total spent by customer</div>
+          <div style="position: relative; height: 200px;">
+            <canvas id="customersChart" role="img" aria-label="Top customers by total spend">Horizontal bar chart of top customer spend.</canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Order status breakdown</div>
+          <div style="display: flex; gap: 14px; margin-bottom: 10px; font-size: 12px; color: var(--color-text-secondary);">
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#3B6D11;display:inline-block;"></span>Paid</span>
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#854F0B;display:inline-block;"></span>Pending</span>
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#A32D2D;display:inline-block;"></span>Refunded</span>
+          </div>
+          <div style="position: relative; height: 180px;">
+            <canvas id="ordersChart" role="img" aria-label="Order status breakdown">Doughnut chart showing paid, pending, and refunded orders.</canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table><thead><tr><th>Customer</th><th>Email</th><th>Orders</th><th>Total Spent</th></tr></thead>
+        <tbody id="customers-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- TASKS PAGE -->
+    <div id="page-tasks" class="page">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="font-size: 22px; font-weight: 500; color: var(--color-text-primary);">Tasks</h1>
+        <button style="background: #185FA5; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500;">+ Add Task</button>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div class="section-title" style="margin:0;">Open</div>
+            <span style="background:#E6F1FB;color:#185FA5;border-radius:20px;font-size:11px;font-weight:600;padding:2px 8px;">8</span>
+          </div>
+          <div id="open-tasks"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div class="section-title" style="margin:0;">Completed</div>
+            <span style="background:#EAF3DE;color:#3B6D11;border-radius:20px;font-size:11px;font-weight:600;padding:2px 8px;">15</span>
+          </div>
+          <div id="done-tasks"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const LEADS = [
+  {name:'Priya Sharma', email:'priya@example.com', phone:'9876543210', campaign:'Diwali Meta Ads', status:'New'},
+  {name:'Rohan Mehta', email:'rohan@example.com', phone:'9123456789', campaign:'Google Brand Awareness', status:'Contacted'},
+  {name:'Ananya Singh', email:'ananya@example.com', phone:'9988776655', campaign:'TikTok Product Launch', status:'Won'},
+  {name:'Vikram Joshi', email:'vikram@example.com', phone:'9011223344', campaign:'Email Retention', status:'Lost'},
+  {name:'Kavya Nair', email:'kavya@example.com', phone:'9765432100', campaign:'Diwali Meta Ads', status:'Qualified'},
+  {name:'Arjun Patel', email:'arjun@example.com', phone:'9654321098', campaign:'Google Brand Awareness', status:'Won'},
+  {name:'Sneha Rao', email:'sneha@example.com', phone:'9543210987', campaign:'TikTok Product Launch', status:'New'},
+  {name:'Rahul Gupta', email:'rahul@example.com', phone:'9432109876', campaign:'Email Retention', status:'Contacted'},
+];
+const CLIENTS = [
+  {name:'Nykaa Fashion', industry:'E-Commerce', email:'contact@nykaa.com', web:'nykaa.com', color:'#185FA5'},
+  {name:'Mamaearth', industry:'Skincare & Beauty', email:'brand@mamaearth.in', web:'mamaearth.in', color:'#3B6D11'},
+  {name:'boAt Lifestyle', industry:'Consumer Electronics', email:'partner@boat-lifestyle.com', web:'boat-lifestyle.com', color:'#993556'},
+  {name:'Zomato Biz', industry:'Food Tech', email:'biz@zomato.com', web:'zomato.com', color:'#A32D2D'},
+];
+const TASKS_OPEN = [
+  {title:'Review Nykaa Q2 campaign report', desc:'Check ROAS and suggest optimizations', due:'Apr 18'},
+  {title:'Send proposal to new client', desc:'boAt Lifestyle pitch deck', due:'Apr 16'},
+  {title:'Optimize TikTok ad creative', desc:'A/B test 3 new video variants', due:'Apr 20'},
+  {title:'Weekly leads review call', desc:'Go through qualified leads with team', due:'Apr 17'},
+];
+const TASKS_DONE = [
+  {title:'Set up Facebook pixel for Mamaearth', desc:'Pixel installed and verified'},
+  {title:'Export April leads report', desc:'CSV sent to client'},
+  {title:'Onboard Zomato Biz account', desc:'CRM entries created'},
+];
+
+const STATUS_COLORS = {
+  New: {bg:'#E6F1FB', text:'#185FA5'},
+  Contacted: {bg:'#FAEEDA', text:'#854F0B'},
+  Qualified: {bg:'#EAF3DE', text:'#3B6D11'},
+  Won: {bg:'#E1F5EE', text:'#0F6E56'},
+  Lost: {bg:'#FCEBEB', text:'#A32D2D'},
+};
+
+function avatarColor(name) {
+  const colors = ['#185FA5','#3B6D11','#854F0B','#533AB7','#993556'];
+  return colors[(name || '').charCodeAt(0) % colors.length];
+}
+function initials(name) { return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function badge(status) {
+  const c = STATUS_COLORS[status] || {bg:'#F1EFE8', text:'#5F5E5A'};
+  return `<span class="badge" style="background:${c.bg};color:${c.text};">${status}</span>`;
+}
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function filterLeads(status, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => { b.style.background = 'var(--color-background-secondary)'; b.style.color = 'var(--color-text-secondary)'; b.style.borderColor = 'var(--color-border-secondary)'; });
+  btn.style.background = '#185FA5'; btn.style.color = '#fff'; btn.style.borderColor = 'transparent';
+  renderLeadsTable(status === 'All' ? LEADS : LEADS.filter(l => l.status === status));
+}
+
+function renderLeadsTable(leads) {
+  document.getElementById('leads-table-body').innerHTML = leads.map(l => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar" style="width:28px;height:28px;background:${avatarColor(l.name)};color:#fff;font-size:10px;">${initials(l.name)}</div><span style="font-weight:500;">${l.name}</span></div></td>
+      <td style="color:var(--color-text-secondary);">${l.email}</td>
+      <td style="color:var(--color-text-secondary);">${l.phone}</td>
+      <td style="color:var(--color-text-secondary);">${l.campaign}</td>
+      <td>${badge(l.status)}</td>
+      <td><div style="display:flex;gap:6px;"><button style="padding:4px 10px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);cursor:pointer;font-size:12px;color:var(--color-text-primary);">Edit</button><button style="padding:4px 10px;border-radius:6px;border:none;background:#FCEBEB;cursor:pointer;font-size:12px;color:#A32D2D;">Del</button></div></td>
+    </tr>`).join('');
+}
+
+function initDashboard() {
+  const pipeline = [{status:'New',count:42,color:'#185FA5'},{status:'Contacted',count:31,color:'#854F0B'},{status:'Qualified',count:28,color:'#533AB7'},{status:'Won',count:32,color:'#3B6D11'},{status:'Lost',count:15,color:'#A32D2D'}];
+  const total = pipeline.reduce((s,p)=>s+p.count,0);
+  document.getElementById('pipeline-bars').innerHTML = pipeline.map(p => `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;color:var(--color-text-primary);">
+        <span>${p.status}</span><span style="color:var(--color-text-secondary);">${p.count} (${Math.round(p.count/total*100)}%)</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar" style="width:${Math.round(p.count/total*100)}%;background:${p.color};"></div></div>
+    </div>`).join('');
+
+  const recent = LEADS.slice(0, 5);
+  document.getElementById('recent-leads').innerHTML = recent.map(l => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="avatar" style="width:28px;height:28px;background:${avatarColor(l.name)};color:#fff;font-size:10px;">${initials(l.name)}</div>
+        <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);">${l.name}</div><div style="font-size:12px;color:var(--color-text-secondary);">${l.email}</div></div>
+      </div>
+      ${badge(l.status)}
+    </div>`).join('');
+}
+
+function initClients() {
+  document.getElementById('clients-grid').innerHTML = CLIENTS.map(c => `
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="avatar" style="width:40px;height:40px;background:${c.color};color:#fff;font-size:14px;">${initials(c.name)}</div>
+        <div><div style="font-weight:500;font-size:15px;color:var(--color-text-primary);">${c.name}</div><div style="font-size:12px;color:var(--color-text-secondary);">${c.industry}</div></div>
+      </div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:6px;">✉ ${c.email}</div>
+      <div style="font-size:13px;color:#185FA5;">🌐 ${c.web}</div>
+    </div>`).join('');
+}
+
+function initCampaignsTable() {
+  const rows = [
+    {name:'Diwali Meta Ads', platform:'Facebook', client:'Nykaa Fashion', budget:'₹1,80,000', leads:42, status:'Won'},
+    {name:'Google Brand Awareness', platform:'Google Ads', client:'Mamaearth', budget:'₹2,40,000', leads:38, status:'Won'},
+    {name:'TikTok Product Launch', platform:'TikTok', client:'boAt Lifestyle', budget:'₹90,000', leads:29, status:'Won'},
+    {name:'Email Retention', platform:'Email', client:'Zomato Biz', budget:'₹45,000', leads:15, status:'Lost'},
+  ];
+  document.getElementById('campaigns-table').innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-weight:500;">${r.name}</td>
+      <td style="font-weight:500;color:${r.platform==='Facebook'?'#185FA5':r.platform==='Google Ads'?'#3B6D11':r.platform==='TikTok'?'#993556':'#854F0B'};">${r.platform}</td>
+      <td style="color:var(--color-text-secondary);">${r.client}</td>
+      <td style="font-family:var(--font-mono);">${r.budget}</td>
+      <td style="font-family:var(--font-mono);">${r.leads}</td>
+      <td>${badge(r.status)}</td>
+    </tr>`).join('');
+}
+
+function initCustomersTable() {
+  const custs = [
+    {name:'Priya Sharma', email:'priya@example.com', orders:8, spent:'₹42,800'},
+    {name:'Arjun Patel', email:'arjun@example.com', orders:5, spent:'₹28,500'},
+    {name:'Ananya Singh', email:'ananya@example.com', orders:12, spent:'₹67,200'},
+    {name:'Vikram Joshi', email:'vikram@example.com', orders:3, spent:'₹14,100'},
+    {name:'Kavya Nair', email:'kavya@example.com', orders:7, spent:'₹38,400'},
+  ];
+  document.getElementById('customers-table').innerHTML = custs.map(c => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="avatar" style="width:28px;height:28px;background:${avatarColor(c.name)};color:#fff;font-size:10px;">${initials(c.name)}</div><span style="font-weight:500;">${c.name}</span></div></td>
+      <td style="color:var(--color-text-secondary);">${c.email}</td>
+      <td style="font-family:var(--font-mono);">${c.orders}</td>
+      <td style="font-family:var(--font-mono);font-weight:500;color:#3B6D11;">${c.spent}</td>
+    </tr>`).join('');
+}
+
+function initTasks() {
+  document.getElementById('open-tasks').innerHTML = TASKS_OPEN.map(t => `
+    <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);">
+      <div style="width:18px;height:18px;border-radius:5px;border:1.5px solid var(--color-border-secondary);background:transparent;flex-shrink:0;margin-top:1px;"></div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);">${t.title}</div><div style="font-size:12px;color:var(--color-text-secondary);">${t.desc}</div></div>
+      <div style="font-size:11px;color:var(--color-text-secondary);white-space:nowrap;">${t.due}</div>
+    </div>`).join('');
+  document.getElementById('done-tasks').innerHTML = TASKS_DONE.map(t => `
+    <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);opacity:0.55;">
+      <div style="width:18px;height:18px;border-radius:5px;border:1.5px solid #3B6D11;background:#3B6D11;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;">✓</div>
+      <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary);text-decoration:line-through;">${t.title}</div><div style="font-size:12px;color:var(--color-text-secondary);">${t.desc}</div></div>
+    </div>`).join('');
+}
+
+function initCharts() {
+  new Chart(document.getElementById('dealsChart'), {
+    type: 'line',
+    data: {
+      labels: ['Nov','Dec','Jan','Feb','Mar','Apr'],
+      datasets: [
+        {label:'Won', data:[18,24,21,28,32,35], borderColor:'#185FA5', backgroundColor:'rgba(24,95,165,0.08)', tension:0.4, fill:true, pointRadius:3},
+        {label:'Lost', data:[12,9,14,10,8,11], borderColor:'#E24B4A', backgroundColor:'rgba(226,75,74,0.06)', tension:0.4, fill:true, pointRadius:3}
+      ]
+    },
+    options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false},ticks:{color:'#888',font:{size:11}}}, y:{grid:{color:'rgba(128,128,128,0.1)'},ticks:{color:'#888',font:{size:11}}}}}
+  });
+
+  new Chart(document.getElementById('platformChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Facebook','Google Ads','TikTok','Email'],
+      datasets: [{data:[38,42,28,12], backgroundColor:['#185FA5','#3B6D11','#993556','#854F0B'], borderWidth:0}]
+    },
+    options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, cutout:'65%'}
+  });
+
+  new Chart(document.getElementById('budgetChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Facebook','Google Ads','TikTok','Email'],
+      datasets: [{label:'Budget (₹)', data:[180000,240000,90000,45000], backgroundColor:['#185FA5','#3B6D11','#993556','#854F0B'], borderRadius:4}]
+    },
+    options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false},ticks:{color:'#888',font:{size:11}}}, y:{grid:{color:'rgba(128,128,128,0.1)'},ticks:{color:'#888',font:{size:11},callback:v=>'₹'+Math.round(v/1000)+'k'}}}}
+  });
+
+  new Chart(document.getElementById('leadsPerCampaignChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Diwali Meta','Google Brand','TikTok Launch','Email Retention'],
+      datasets: [{label:'Leads', data:[42,38,29,15], backgroundColor:'#533AB7', borderRadius:4}]
+    },
+    options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false},ticks:{color:'#888',font:{size:10},maxRotation:30}}, y:{grid:{color:'rgba(128,128,128,0.1)'},ticks:{color:'#888',font:{size:11}}}}}
+  });
+
+  new Chart(document.getElementById('customersChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Ananya S.','Priya S.','Kavya N.','Arjun P.','Vikram J.'],
+      datasets: [{label:'Total Spent (₹)', data:[67200,42800,38400,28500,14100], backgroundColor:'#185FA5', borderRadius:4}]
+    },
+    options: {responsive:true, maintainAspectRatio:false, indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{grid:{color:'rgba(128,128,128,0.1)'},ticks:{color:'#888',font:{size:11},callback:v=>'₹'+Math.round(v/1000)+'k'}}, y:{grid:{display:false},ticks:{color:'#888',font:{size:11}}}}}
+  });
+
+  new Chart(document.getElementById('ordersChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Paid','Pending','Refunded'],
+      datasets: [{data:[68,22,10], backgroundColor:['#3B6D11','#854F0B','#A32D2D'], borderWidth:0}]
+    },
+    options: {responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, cutout:'60%'}
+  });
+}
+
+initDashboard();
+renderLeadsTable(LEADS);
+initClients();
+initCampaignsTable();
+initCustomersTable();
+initTasks();
+initCharts();
+</script>
